@@ -43,7 +43,7 @@ applies [the patch](patches/0001-fix-hda-multi-out-abi-linux-7.0.patch), and
 registers the result with DKMS so it survives kernel upgrades.
 
 ```bash
-git clone https://github.com/<YOUR-USER>/cs8409-mbp-audio-fix.git
+git clone https://github.com/zsh1013/cs8409-mbp-audio-fix.git
 cd cs8409-mbp-audio-fix
 sudo ./install.sh
 sudo reboot

@@ -131,7 +131,7 @@ wpctl: 真实 sink "Built-in Audio Analog Stereo"
 
 打包成了 DKMS 仓库，含一行补丁、一键安装/卸载脚本、根因分析文档和许可说明：
 
-`cs8409-mbp-audio-fix`（github 链接待补）
+`cs8409-mbp-audio-fix`（https://github.com/zsh1013/cs8409-mbp-audio-fix）
 
 底层驱动来自 [egorenar](https://github.com/egorenar/snd-hda-codec-cs8409) 和 [daviddoll](https://github.com/daviddoll/snd-hda-codec-cs8409) 的 6.17+ 适配分支，GPL-2.0-or-later。
 
