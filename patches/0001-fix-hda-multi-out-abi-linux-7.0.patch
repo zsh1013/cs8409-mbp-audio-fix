@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: snd-hda-codec-cs8409 contributors <noreply@example.com>
+Date: Sat, 12 Dec 2026 19:35:00 +0800
+Subject: [PATCH] Fix CS8409 probe crash on Linux 7.0: hda_multi_out ABI mismatch
+
+The out-of-tree CS8409 driver carries its own copy of hda_local.h. On
+Linux 7.0 the in-tree struct hda_multi_out gained a trailing member:
+
+    struct snd_kcontrol *share_spdif_kctl;
+
+The driver's copy did not, so it was 96 bytes instead of 104. Because
+hda_multi_out sits inside struct hda_gen_spec ahead of autocfg, every
+subsequent field compiled by the module was shifted 8 bytes low.
+
+snd_hda_gen_parse_auto_config() is not compiled into this module -- it
+is resolved from snd_hda_codec_generic.ko, which uses the kernel's own
+offsets. It therefore read autocfg/num_inputs from the wrong location,
+walked bogus inputs[] indices and hit UBSAN array-index-out-of-bounds.
+The codec probe never returned, ALSA reported "no soundcards" and
+PipeWire fell back to Dummy Output.
+
+Evidence:
+  - module disassembly: lea 0x858(%r14) for autocfg
+  - kernel BTF:         autocfg bits_offset=17152 -> 0x860
+  - hda_multi_out size: module 96 bytes / kernel 104 bytes (18 fields)
+
+Adding the missing pointer realigns autocfg to 0x860 and num_inputs to
+0x894, matching the running kernel exactly. Verified on Ubuntu 24.04
+with linux-hwe-7.0 7.0.0-44-generic on a MacBookPro14,2 (CS8409 +
+CS42L83): probe succeeds, no UBSAN, real ALSA sink and audible output.
+
+Applies to: daviddoll/kernel-6.17-hda-compat (commit 14e00de), which is
+itself a 6.17+ HDA API port of egorenar/snd-hda-codec-cs8409.
+
+Signed-off-by: snd-hda-codec-cs8409 contributors <noreply@example.com>
+---
+ hda_local.h | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/hda_local.h b/hda_local.h
+index 763f79f..6dcd6ff 100644
+--- a/hda_local.h
++++ b/hda_local.h
+@@ -219,6 +219,7 @@ struct hda_multi_out {
+ 	unsigned int spdif_rates;
+ 	unsigned int spdif_maxbps;
+ 	u64 spdif_formats;
++	struct snd_kcontrol *share_spdif_kctl; /* 7.0 kernel ABI: 104-byte hda_multi_out */
+ };
+ 
+ int snd_hda_create_spdif_share_sw(struct hda_codec *codec,
+-- 
+2.43.0
+

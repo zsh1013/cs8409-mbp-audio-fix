@@ -1,0 +1,17 @@
+GPL-2.0-or-later
+
+This repository contains a patch and packaging scripts only. The driver source
+it patches is licensed GPL-2.0-or-later; see the SPDX headers in the upstream
+files (https://github.com/daviddoll/snd-hda-codec-cs8409 and
+https://github.com/egorenar/snd-hda-codec-cs8409).
+
+The patch file and scripts in this repository are released under the same
+license, GPL-2.0-or-later.
+
+Original copyright notices:
+
+  Copyright (C) 2021 Cirrus Logic, Inc. and
+                     Cirrus Logic International Semiconductor Ltd.
+  Copyright (C) Takashi Iwai / the ALSA project
+
+Full license text: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt
